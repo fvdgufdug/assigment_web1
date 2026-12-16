@@ -1,0 +1,92 @@
+[
+  {
+    "id": "a1f3c5e0-1b2a-4c3d-8e4f-000000000001",
+    "amount": 1800,
+    "currency": "KZT",
+    "category": "food",
+    "date": "2026-12-01",
+    "note": "Обед в университетской столовой",
+    "isRecurring": false
+  },
+  {
+    "id": "a1f3c5e0-1b2a-4c3d-8e4f-000000000002",
+    "amount": 2500,
+    "currency": "KZT",
+    "category": "transport",
+    "date": "2026-12-01",
+    "note": "Такси до университета",
+    "isRecurring": false
+  },
+  {
+    "id": "a1f3c5e0-1b2a-4c3d-8e4f-000000000003",
+    "amount": 4.99,
+    "currency": "USD",
+    "category": "entertainment",
+    "date": "2026-12-02",
+    "note": "Подписка на Spotify",
+    "isRecurring": true
+  },
+  {
+    "id": "a1f3c5e0-1b2a-4c3d-8e4f-000000000004",
+    "amount": 12000,
+    "currency": "KZT",
+    "category": "education",
+    "date": "2026-12-03",
+    "note": "Учебник по алгоритмам",
+    "isRecurring": false
+  },
+  {
+    "id": "a1f3c5e0-1b2a-4c3d-8e4f-000000000005",
+    "amount": 1500,
+    "currency": "KZT",
+    "category": "food",
+    "date": "2026-12-03",
+    "note": "Кофе и круассан",
+    "isRecurring": false
+  },
+  {
+    "id": "a1f3c5e0-1b2a-4c3d-8e4f-000000000006",
+    "amount": 3500,
+    "currency": "KZT",
+    "category": "health",
+    "date": "2026-12-04",
+    "note": "Витамины в аптеке",
+    "isRecurring": false
+  },
+  {
+    "id": "a1f3c5e0-1b2a-4c3d-8e4f-000000000007",
+    "amount": 8000,
+    "currency": "KZT",
+    "category": "entertainment",
+    "date": "2026-12-05",
+    "note": "Билеты в кино на двоих",
+    "isRecurring": false
+  },
+  {
+    "id": "a1f3c5e0-1b2a-4c3d-8e4f-000000000008",
+    "amount": 5000,
+    "currency": "KZT",
+    "category": "transport",
+    "date": "2026-12-05",
+    "note": "Пополнение карты Astana LRT",
+    "isRecurring": true
+  },
+  {
+    "id": "a1f3c5e0-1b2a-4c3d-8e4f-000000000009",
+    "amount": 20,
+    "currency": "EUR",
+    "category": "education",
+    "date": "2026-12-06",
+    "note": "Онлайн-курс по Node.js",
+    "isRecurring": false
+  },
+  {
+    "id": "a1f3c5e0-1b2a-4c3d-8e4f-000000000010",
+    "amount": 6500,
+    "currency": "KZT",
+    "category": "food",
+    "date": "2026-12-07",
+    "note": "Продукты в супермаркете",
+    "isRecurring": false
+  }
+]

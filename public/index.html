@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Personal Expense Tracker</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>Personal Expense Tracker</h1>
+  </header>
+  <main class="container">
+
+    <section class="card">
+      <h2>Add expense</h2>
+      <form id="expense-form">
+        <label>Amount
+          <input type="number" id="amount" step="0.01" placeholder="1500" required>
+        </label>
+        <label>Currency
+          <select id="currency">
+            <option value="KZT">KZT</option>
+            <option value="USD">USD</option>
+            <option value="EUR">EUR</option>
+          </select>
+        </label>
+        <label>Category
+          <select id="category">
+            <option value="food">food</option>
+            <option value="transport">transport</option>
+            <option value="education">education</option>
+            <option value="entertainment">entertainment</option>
+            <option value="health">health</option>
+            <option value="other">other</option>
+          </select>
+        </label>
+        <label>Date
+          <input type="date" id="date" required>
+        </label>
+        <label class="wide">Note
+          <input type="text" id="note" placeholder="What was it for?">
+        </label>
+        <label class="checkbox">
+          <input type="checkbox" id="isRecurring"> Recurring
+        </label>
+        <button type="submit">Add</button>
+      </form>
+      <p id="message" class="message" hidden></p>
+    </section>
+
+    <section class="card">
+      <div class="list-header">
+        <h2>Expenses</h2>
+        <label>Filter by category
+          <select id="filter">
+            <option value="">all</option>
+            <option value="food">food</option>
+            <option value="transport">transport</option>
+            <option value="education">education</option>
+            <option value="entertainment">entertainment</option>
+            <option value="health">health</option>
+            <option value="other">other</option>
+          </select>
+        </label>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Category</th>
+              <th>Note</th>
+              <th class="num">Amount</th>
+              <th>Recurring</th>
+            </tr>
+          </thead>
+          <tbody id="expense-list"></tbody>
+        </table>
+      </div>
+      <p id="empty" class="empty" hidden>No expenses found.</p>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
