@@ -88,5 +88,113 @@
     "date": "2026-12-07",
     "note": "Продукты в супермаркете",
     "isRecurring": false
+  },
+  {
+    "id": "a1f3c5e0-1b2a-4c3d-8e4f-000000000011",
+    "amount": 18000,
+    "currency": "KZT",
+    "category": "health",
+    "date": "2026-12-08",
+    "note": "Абонемент в тренажёрный зал",
+    "isRecurring": true
+  },
+  {
+    "id": "a1f3c5e0-1b2a-4c3d-8e4f-000000000012",
+    "amount": 3200,
+    "currency": "KZT",
+    "category": "food",
+    "date": "2026-12-09",
+    "note": "Пицца с одногруппниками",
+    "isRecurring": false
+  },
+  {
+    "id": "a1f3c5e0-1b2a-4c3d-8e4f-000000000013",
+    "amount": 11.99,
+    "currency": "USD",
+    "category": "entertainment",
+    "date": "2026-12-10",
+    "note": "Подписка YouTube Premium",
+    "isRecurring": true
+  },
+  {
+    "id": "a1f3c5e0-1b2a-4c3d-8e4f-000000000014",
+    "amount": 4500,
+    "currency": "KZT",
+    "category": "other",
+    "date": "2026-12-11",
+    "note": "Мобильная связь и интернет",
+    "isRecurring": true
+  },
+  {
+    "id": "a1f3c5e0-1b2a-4c3d-8e4f-000000000015",
+    "amount": 1900,
+    "currency": "KZT",
+    "category": "transport",
+    "date": "2026-12-12",
+    "note": "Яндекс Такси до дома",
+    "isRecurring": false
+  },
+  {
+    "id": "a1f3c5e0-1b2a-4c3d-8e4f-000000000016",
+    "amount": 9500,
+    "currency": "KZT",
+    "category": "education",
+    "date": "2026-12-13",
+    "note": "Книга по Express и REST API",
+    "isRecurring": false
+  },
+  {
+    "id": "a1f3c5e0-1b2a-4c3d-8e4f-000000000017",
+    "amount": 2100,
+    "currency": "KZT",
+    "category": "food",
+    "date": "2026-12-14",
+    "note": "Завтрак в кофейне",
+    "isRecurring": false
+  },
+  {
+    "id": "a1f3c5e0-1b2a-4c3d-8e4f-000000000018",
+    "amount": 15,
+    "currency": "EUR",
+    "category": "other",
+    "date": "2026-12-15",
+    "note": "Облачное хранилище",
+    "isRecurring": true
+  },
+  {
+    "id": "a1f3c5e0-1b2a-4c3d-8e4f-000000000019",
+    "amount": 7200,
+    "currency": "KZT",
+    "category": "health",
+    "date": "2026-12-16",
+    "note": "Приём у стоматолога",
+    "isRecurring": false
+  },
+  {
+    "id": "a1f3c5e0-1b2a-4c3d-8e4f-000000000020",
+    "amount": 4800,
+    "currency": "KZT",
+    "category": "entertainment",
+    "date": "2026-12-17",
+    "note": "Настольные игры с друзьями",
+    "isRecurring": false
+  },
+  {
+    "id": "a1f3c5e0-1b2a-4c3d-8e4f-000000000021",
+    "amount": 2900,
+    "currency": "KZT",
+    "category": "food",
+    "date": "2026-12-18",
+    "note": "Донер и чай после пары",
+    "isRecurring": false
+  },
+  {
+    "id": "a1f3c5e0-1b2a-4c3d-8e4f-000000000022",
+    "amount": 6000,
+    "currency": "KZT",
+    "category": "other",
+    "date": "2026-12-19",
+    "note": "Подарок на день рождения",
+    "isRecurring": false
   }
 ]

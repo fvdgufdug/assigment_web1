@@ -12,8 +12,27 @@
   </header>
   <main class="container">
 
+    <section class="stats-grid" id="stats-grid">
+      <div class="stat-box">
+        <span class="stat-label">Total expenses</span>
+        <strong class="stat-value" id="stat-total">0</strong>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Recurring</span>
+        <strong class="stat-value" id="stat-recurring">0</strong>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Total KZT</span>
+        <strong class="stat-value" id="stat-kzt">0 KZT</strong>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Total USD / EUR</span>
+        <strong class="stat-value" id="stat-fx">0 USD · 0 EUR</strong>
+      </div>
+    </section>
+
     <section class="card">
-      <h2>Add expense</h2>
+      <h2 id="form-title">Add expense</h2>
       <form id="expense-form">
         <label>Amount
           <input type="number" id="amount" step="0.01" placeholder="1500" required>
@@ -44,17 +63,29 @@
         <label class="checkbox">
           <input type="checkbox" id="isRecurring"> Recurring
         </label>
-        <button type="submit">Add</button>
+        <div class="form-actions">
+          <button type="submit" id="submit-btn">Add</button>
+          <button type="button" id="cancel-edit" class="btn-secondary" hidden>Cancel</button>
+        </div>
       </form>
-      <p id="message" class="message" hidden></p>
+      <div id="message" class="message" hidden></div>
+    </section>
+
+    <section class="card" id="detail-card" hidden>
+      <div class="list-header">
+        <h2>Expense details</h2>
+        <button type="button" id="close-detail" class="btn-small btn-secondary">Close</button>
+      </div>
+      <div class="detail-body" id="detail-body"></div>
     </section>
 
     <section class="card">
       <div class="list-header">
         <h2>Expenses</h2>
-        <label>Filter by category
-          <select id="filter">
-            <option value="">all</option>
+        <div class="controls">
+          <input type="text" id="search" placeholder="Search note, category...">
+          <select id="filter-category">
+            <option value="">All categories</option>
             <option value="food">food</option>
             <option value="transport">transport</option>
             <option value="education">education</option>
@@ -62,8 +93,25 @@
             <option value="health">health</option>
             <option value="other">other</option>
           </select>
-        </label>
+          <select id="sort-field">
+            <option value="date">Sort: Date</option>
+            <option value="amount">Sort: Amount</option>
+            <option value="category">Sort: Category</option>
+          </select>
+          <select id="sort-order">
+            <option value="desc">Desc</option>
+            <option value="asc">Asc</option>
+          </select>
+          <select id="page-limit">
+            <option value="5">5 / page</option>
+            <option value="10" selected>10 / page</option>
+            <option value="20">20 / page</option>
+          </select>
+        </div>
       </div>
+
+      <p id="loading" class="status-text" hidden>Loading expenses...</p>
+
       <div class="table-wrap">
         <table>
           <thead>
@@ -73,12 +121,20 @@
               <th>Note</th>
               <th class="num">Amount</th>
               <th>Recurring</th>
+              <th>Actions</th>
             </tr>
           </thead>
           <tbody id="expense-list"></tbody>
         </table>
       </div>
-      <p id="empty" class="empty" hidden>No expenses found.</p>
+
+      <p id="empty" class="status-text" hidden>No expenses found.</p>
+
+      <div class="pagination" id="pagination">
+        <button type="button" id="prev-page" class="btn-small btn-secondary">Previous</button>
+        <span id="page-info">Page 1 of 1</span>
+        <button type="button" id="next-page" class="btn-small btn-secondary">Next</button>
+      </div>
     </section>
   </main>
   <script src="/app.js"></script>

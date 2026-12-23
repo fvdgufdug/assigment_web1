@@ -1,12 +1,11 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { randomUUID } from 'node:crypto';
 
 const dataDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'data');
 const dataFile = path.join(dataDir, 'expenses.json');
 
-async function readAll() {
+export async function findAll() {
   let raw;
   try {
     raw = await readFile(dataFile, 'utf-8');
@@ -32,23 +31,37 @@ async function readAll() {
   return parsed;
 }
 
-async function writeAll(items) {
+export async function saveAll(items) {
+  await mkdir(dataDir, { recursive: true });
   await writeFile(dataFile, JSON.stringify(items, null, 2), 'utf-8');
 }
 
-export async function getAll() {
-  return readAll();
-}
-
-export async function getById(id) {
-  const items = await readAll();
+export async function findById(id) {
+  const items = await findAll();
   return items.find((item) => item.id === id) || null;
 }
 
-export async function create(data) {
-  const items = await readAll();
-  const record = { id: randomUUID(), ...data };
+export async function insert(record) {
+  const items = await findAll();
   items.push(record);
-  await writeAll(items);
+  await saveAll(items);
   return record;
+}
+
+export async function updateById(id, updatedRecord) {
+  const items = await findAll();
+  const index = items.findIndex((item) => item.id === id);
+  if (index === -1) return null;
+  items[index] = updatedRecord;
+  await saveAll(items);
+  return updatedRecord;
+}
+
+export async function deleteById(id) {
+  const items = await findAll();
+  const index = items.findIndex((item) => item.id === id);
+  if (index === -1) return false;
+  items.splice(index, 1);
+  await saveAll(items);
+  return true;
 }

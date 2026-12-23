@@ -1,24 +1,24 @@
-# Personal Expense Tracker
+# Personal Expense Tracker (Assignment 2 — Express.js)
 
-Backend assignment 1: a web server built only with Node.js built-in modules (no frameworks).
+Layered Express.js web application for tracking personal expenses with JSON file storage.
 
 ## Run
 
-```
+```bash
+npm install
 npm start
 ```
 
-Open http://localhost:3000. Use `PORT=4000 npm start` to change the port. `npm run dev` restarts on file changes.
+Open http://localhost:3000. Use `npm run dev` for auto-reload on file changes.
 
 ## API
 
-| Method | Path | Description |
-|--------|------|-------------|
-| GET | /api/expenses | all expenses |
-| GET | /api/expenses?category=food | filter by category |
-| GET | /api/expenses/:id | one expense, 404 if not found |
-| POST | /api/expenses | create expense, 201 or 400 |
-
-Expense fields: `id` (server-generated), `amount` (number > 0), `currency` (KZT, USD, EUR), `category` (string), `date` (YYYY-MM-DD), `note` (string, optional), `isRecurring` (boolean, optional).
-
-Errors always look like `{ "error": "message" }`. Wrong methods return 405 with an `Allow` header. Requests are logged to the terminal and `logs/requests.log`.
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | /api/expenses | List expenses with `category`, `search`, `sort`, `order`, `page`, `limit` |
+| GET | /api/expenses/stats | Summary statistics by currency and category |
+| GET | /api/expenses/:id | Get one expense by ID |
+| POST | /api/expenses | Create a new expense |
+| PUT | /api/expenses/:id | Replace an existing expense |
+| PATCH | /api/expenses/:id | Partially update an existing expense |
+| DELETE | /api/expenses/:id | Delete an expense (204) |
