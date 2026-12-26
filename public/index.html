@@ -32,6 +32,30 @@
     </section>
 
     <section class="card">
+      <div class="list-header">
+        <h2>Live exchange rate (Frankfurter API)</h2>
+        <div class="controls">
+          <select id="fx-base">
+            <option value="USD" selected>USD</option>
+            <option value="EUR">EUR</option>
+            <option value="GBP">GBP</option>
+            <option value="JPY">JPY</option>
+          </select>
+          <select id="fx-to">
+            <option value="EUR" selected>EUR</option>
+            <option value="USD">USD</option>
+            <option value="GBP">GBP</option>
+            <option value="JPY">JPY</option>
+          </select>
+          <button type="button" id="fx-btn" class="btn-small">Check rate</button>
+        </div>
+      </div>
+      <div class="fx-body">
+        <span id="fx-result">Select currencies and click "Check rate".</span>
+      </div>
+    </section>
+
+    <section class="card">
       <h2 id="form-title">Add expense</h2>
       <form id="expense-form">
         <label>Amount
@@ -45,14 +69,7 @@
           </select>
         </label>
         <label>Category
-          <select id="category">
-            <option value="food">food</option>
-            <option value="transport">transport</option>
-            <option value="education">education</option>
-            <option value="entertainment">entertainment</option>
-            <option value="health">health</option>
-            <option value="other">other</option>
-          </select>
+          <select id="category" required></select>
         </label>
         <label>Date
           <input type="date" id="date" required>
@@ -86,12 +103,6 @@
           <input type="text" id="search" placeholder="Search note, category...">
           <select id="filter-category">
             <option value="">All categories</option>
-            <option value="food">food</option>
-            <option value="transport">transport</option>
-            <option value="education">education</option>
-            <option value="entertainment">entertainment</option>
-            <option value="health">health</option>
-            <option value="other">other</option>
           </select>
           <select id="sort-field">
             <option value="date">Sort: Date</option>

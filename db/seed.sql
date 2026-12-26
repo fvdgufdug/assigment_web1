@@ -1,0 +1,31 @@
+INSERT INTO categories (name) VALUES
+  ('food'),
+  ('transport'),
+  ('education'),
+  ('entertainment'),
+  ('health'),
+  ('other');
+
+INSERT INTO expenses (amount, currency, category_id, date, note, is_recurring) VALUES
+  (1800, 'KZT', (SELECT id FROM categories WHERE name = 'food'), '2026-12-01', 'Обед в университетской столовой', FALSE),
+  (2500, 'KZT', (SELECT id FROM categories WHERE name = 'transport'), '2026-12-01', 'Такси до университета', FALSE),
+  (4.99, 'USD', (SELECT id FROM categories WHERE name = 'entertainment'), '2026-12-02', 'Подписка на Spotify', TRUE),
+  (12000, 'KZT', (SELECT id FROM categories WHERE name = 'education'), '2026-12-03', 'Учебник по алгоритмам', FALSE),
+  (1500, 'KZT', (SELECT id FROM categories WHERE name = 'food'), '2026-12-03', 'Кофе и круассан', FALSE),
+  (3500, 'KZT', (SELECT id FROM categories WHERE name = 'health'), '2026-12-04', 'Витамины в аптеке', FALSE),
+  (8000, 'KZT', (SELECT id FROM categories WHERE name = 'entertainment'), '2026-12-05', 'Билеты в кино на двоих', FALSE),
+  (5000, 'KZT', (SELECT id FROM categories WHERE name = 'transport'), '2026-12-05', 'Пополнение карты Astana LRT', TRUE),
+  (20, 'EUR', (SELECT id FROM categories WHERE name = 'education'), '2026-12-06', 'Онлайн-курс по Node.js', FALSE),
+  (6500, 'KZT', (SELECT id FROM categories WHERE name = 'food'), '2026-12-07', 'Продукты в супермаркете', FALSE),
+  (18000, 'KZT', (SELECT id FROM categories WHERE name = 'health'), '2026-12-08', 'Абонемент в тренажёрный зал', TRUE),
+  (3200, 'KZT', (SELECT id FROM categories WHERE name = 'food'), '2026-12-09', 'Пицца с одногруппниками', FALSE),
+  (11.99, 'USD', (SELECT id FROM categories WHERE name = 'entertainment'), '2026-12-10', 'Подписка YouTube Premium', TRUE),
+  (4500, 'KZT', (SELECT id FROM categories WHERE name = 'other'), '2026-12-11', 'Мобильная связь и интернет', TRUE),
+  (1900, 'KZT', (SELECT id FROM categories WHERE name = 'transport'), '2026-12-12', 'Яндекс Такси до дома', FALSE),
+  (9500, 'KZT', (SELECT id FROM categories WHERE name = 'education'), '2026-12-13', 'Книга по Express и REST API', FALSE),
+  (2100, 'KZT', (SELECT id FROM categories WHERE name = 'food'), '2026-12-14', 'Завтрак в кофейне', FALSE),
+  (15, 'EUR', (SELECT id FROM categories WHERE name = 'other'), '2026-12-15', 'Облачное хранилище', TRUE),
+  (7200, 'KZT', (SELECT id FROM categories WHERE name = 'health'), '2026-12-16', 'Приём у стоматолога', FALSE),
+  (4800, 'KZT', (SELECT id FROM categories WHERE name = 'entertainment'), '2026-12-17', 'Настольные игры с друзьями', FALSE),
+  (2900, 'KZT', (SELECT id FROM categories WHERE name = 'food'), '2026-12-18', 'Донер и чай после пары', FALSE),
+  (6000, 'KZT', (SELECT id FROM categories WHERE name = 'other'), '2026-12-19', 'Подарок на день рождения', FALSE);

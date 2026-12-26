@@ -5,6 +5,8 @@ import { logger } from './middleware/logger.js';
 import { notFound } from './middleware/notFound.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import expensesRouter from './routes/expenses.routes.js';
+import categoriesRouter from './routes/categories.routes.js';
+import externalRouter from './routes/external.routes.js';
 
 const app = express();
 const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public');
@@ -18,6 +20,8 @@ app.get('/', (req, res) => {
 });
 
 app.use('/api/expenses', expensesRouter);
+app.use('/api/categories', categoriesRouter);
+app.use('/api/external', externalRouter);
 
 app.use(notFound);
 app.use(errorHandler);

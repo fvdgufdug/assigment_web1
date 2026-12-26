@@ -1,23 +1,33 @@
-import { randomUUID } from 'node:crypto';
 import * as repository from '../repositories/expenses.repository.js';
+import * as categoriesRepository from '../repositories/categories.repository.js';
 import { AppError } from '../utils/appError.js';
 
 const SORT_FIELDS = ['date', 'amount', 'category'];
 const SORT_ORDERS = ['asc', 'desc'];
 
-function hasDuplicateRecurring(items, candidate, ignoreId = null) {
-  if (!candidate.isRecurring) return false;
-  const noteNorm = (candidate.note || '').trim().toLowerCase();
-  return items.some((item) => {
-    if (ignoreId && item.id === ignoreId) return false;
-    return (
-      item.isRecurring === true &&
-      item.category === candidate.category &&
-      item.currency === candidate.currency &&
-      item.amount === candidate.amount &&
-      (item.note || '').trim().toLowerCase() === noteNorm
-    );
-  });
+function parseId(rawId) {
+  if (!/^\d+$/.test(String(rawId))) {
+    throw new AppError(400, 'Bad Request', 'Expense ID must be a positive integer');
+  }
+  const id = Number(rawId);
+  if (!Number.isSafeInteger(id) || id < 1) {
+    throw new AppError(400, 'Bad Request', 'Expense ID must be a positive integer');
+  }
+  return id;
+}
+
+async function resolveCategoryId(data) {
+  if (data.categoryId !== undefined) {
+    return data.categoryId;
+  }
+  if (data.category !== undefined) {
+    const found = await categoriesRepository.findByName(data.category);
+    if (!found) {
+      throw new AppError(400, 'Bad Request', `Category "${data.category}" does not exist`);
+    }
+    return found.id;
+  }
+  return undefined;
 }
 
 export async function listExpenses(query = {}) {
@@ -43,20 +53,7 @@ export async function listExpenses(query = {}) {
     throw new AppError(400, 'Bad Request', 'Query parameter "limit" must be an integer between 1 and 100');
   }
 
-  let items = await repository.findAll();
-
-  if (category !== undefined && String(category).trim() !== '') {
-    const wanted = String(category).trim().toLowerCase();
-    items = items.filter((item) => String(item.category).toLowerCase() === wanted);
-  }
-
-  if (search !== undefined && String(search).trim() !== '') {
-    const term = String(search).trim().toLowerCase();
-    items = items.filter((item) => {
-      const hay = `${item.note || ''} ${item.category} ${item.currency} ${item.date}`.toLowerCase();
-      return hay.includes(term);
-    });
-  }
+  const items = await repository.findAll({ category, search });
 
   const direction = normalizedOrder === 'asc' ? 1 : -1;
   items.sort((a, b) => {
@@ -102,7 +99,8 @@ export async function getExpenseStats() {
   };
 }
 
-export async function getExpenseById(id) {
+export async function getExpenseById(rawId) {
+  const id = parseId(rawId);
   const item = await repository.findById(id);
   if (!item) {
     throw new AppError(404, 'Not Found', `Expense with ID ${id} does not exist`);
@@ -111,45 +109,53 @@ export async function getExpenseById(id) {
 }
 
 export async function createExpense(data) {
-  const items = await repository.findAll();
-  if (hasDuplicateRecurring(items, data)) {
-    throw new AppError(409, 'Conflict', 'An identical recurring expense already exists');
-  }
-  const record = { id: randomUUID(), ...data };
-  return repository.insert(record);
+  const categoryId = await resolveCategoryId(data);
+  return repository.insert({
+    amount: data.amount,
+    currency: data.currency,
+    categoryId,
+    date: data.date,
+    note: data.note,
+    isRecurring: data.isRecurring
+  });
 }
 
-export async function replaceExpense(id, data) {
-  const items = await repository.findAll();
-  const existing = items.find((item) => item.id === id);
+export async function replaceExpense(rawId, data) {
+  const id = parseId(rawId);
+  const existing = await repository.findById(id);
   if (!existing) {
     throw new AppError(404, 'Not Found', `Expense with ID ${id} does not exist`);
   }
-  if (hasDuplicateRecurring(items, data, id)) {
-    throw new AppError(409, 'Conflict', 'An identical recurring expense already exists');
-  }
-  const updated = { id: existing.id, ...data };
-  return repository.updateById(id, updated);
+  const categoryId = await resolveCategoryId(data);
+  return repository.updateById(id, {
+    amount: data.amount,
+    currency: data.currency,
+    categoryId,
+    date: data.date,
+    note: data.note,
+    isRecurring: data.isRecurring
+  });
 }
 
-export async function updateExpense(id, patch) {
-  const items = await repository.findAll();
-  const existing = items.find((item) => item.id === id);
+export async function updateExpense(rawId, patch) {
+  const id = parseId(rawId);
+  const existing = await repository.findById(id);
   if (!existing) {
     throw new AppError(404, 'Not Found', `Expense with ID ${id} does not exist`);
   }
-  const merged = {
-    ...existing,
-    ...patch,
-    id: existing.id
-  };
-  if (hasDuplicateRecurring(items, merged, id)) {
-    throw new AppError(409, 'Conflict', 'An identical recurring expense already exists');
-  }
-  return repository.updateById(id, merged);
+  const resolvedCategoryId = await resolveCategoryId(patch);
+  return repository.updateById(id, {
+    amount: patch.amount !== undefined ? patch.amount : existing.amount,
+    currency: patch.currency !== undefined ? patch.currency : existing.currency,
+    categoryId: resolvedCategoryId !== undefined ? resolvedCategoryId : existing.categoryId,
+    date: patch.date !== undefined ? patch.date : existing.date,
+    note: patch.note !== undefined ? patch.note : existing.note,
+    isRecurring: patch.isRecurring !== undefined ? patch.isRecurring : existing.isRecurring
+  });
 }
 
-export async function deleteExpense(id) {
+export async function deleteExpense(rawId) {
+  const id = parseId(rawId);
   const deleted = await repository.deleteById(id);
   if (!deleted) {
     throw new AppError(404, 'Not Found', `Expense with ID ${id} does not exist`);

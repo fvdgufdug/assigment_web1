@@ -17,12 +17,36 @@ export function errorHandler(err, req, res, next) {
     });
   }
 
-  if (err.status && err.status < 500) {
+  if (err.code === '23505') {
+    return res.status(409).json({
+      error: 'Conflict',
+      message: 'A record with these unique values already exists',
+      requestId
+    });
+  }
+
+  if (err.code === '23503') {
+    return res.status(400).json({
+      error: 'Bad Request',
+      message: 'Selected category does not exist or is still referenced',
+      requestId
+    });
+  }
+
+  if (err.code === '22P02' || err.code === '23514') {
+    return res.status(400).json({
+      error: 'Bad Request',
+      message: 'Invalid input value for database field',
+      requestId
+    });
+  }
+
+  if (err.status && err.status < 600 && err.title) {
     if (err.allow) {
       res.set('Allow', err.allow.join(', '));
     }
     const payload = {
-      error: err.title || 'Error',
+      error: err.title,
       message: err.message,
       requestId
     };

@@ -1,67 +1,87 @@
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { pool } from '../config/db.js';
 
-const dataDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'data');
-const dataFile = path.join(dataDir, 'expenses.json');
-
-export async function findAll() {
-  let raw;
-  try {
-    raw = await readFile(dataFile, 'utf-8');
-  } catch (error) {
-    if (error.code === 'ENOENT') {
-      await mkdir(dataDir, { recursive: true });
-      await writeFile(dataFile, '[]', 'utf-8');
-      return [];
-    }
-    throw error;
-  }
-
-  let parsed;
-  try {
-    parsed = JSON.parse(raw);
-  } catch {
-    throw new Error('Data file contains invalid JSON');
-  }
-
-  if (!Array.isArray(parsed)) {
-    throw new Error('Data file must contain a JSON array');
-  }
-  return parsed;
+function mapRow(row) {
+  return {
+    id: row.id,
+    amount: Number(row.amount),
+    currency: row.currency,
+    categoryId: row.category_id,
+    category: row.category,
+    date: row.date,
+    note: row.note,
+    isRecurring: row.is_recurring
+  };
 }
 
-export async function saveAll(items) {
-  await mkdir(dataDir, { recursive: true });
-  await writeFile(dataFile, JSON.stringify(items, null, 2), 'utf-8');
+export async function findAll({ category, search } = {}) {
+  const conditions = [];
+  const params = [];
+
+  if (category !== undefined && String(category).trim() !== '') {
+    params.push(String(category).trim());
+    conditions.push(`LOWER(c.name) = LOWER($${params.length})`);
+  }
+
+  if (search !== undefined && String(search).trim() !== '') {
+    params.push(`%${String(search).trim()}%`);
+    const p = `$${params.length}`;
+    conditions.push(
+      `(LOWER(e.note COLLATE "und-x-icu") LIKE LOWER(${p} COLLATE "und-x-icu") OR LOWER(c.name COLLATE "und-x-icu") LIKE LOWER(${p} COLLATE "und-x-icu") OR e.currency ILIKE ${p} OR TO_CHAR(e.date, 'YYYY-MM-DD') ILIKE ${p})`
+    );
+  }
+
+  const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+  const sql = `
+    SELECT e.id, e.amount, e.currency, e.category_id, c.name AS category,
+           TO_CHAR(e.date, 'YYYY-MM-DD') AS date, e.note, e.is_recurring
+    FROM expenses e
+    JOIN categories c ON c.id = e.category_id
+    ${whereClause}
+    ORDER BY e.id ASC
+  `;
+
+  const { rows } = await pool.query(sql, params);
+  return rows.map(mapRow);
 }
 
 export async function findById(id) {
-  const items = await findAll();
-  return items.find((item) => item.id === id) || null;
+  const { rows } = await pool.query(
+    `SELECT e.id, e.amount, e.currency, e.category_id, c.name AS category,
+            TO_CHAR(e.date, 'YYYY-MM-DD') AS date, e.note, e.is_recurring
+     FROM expenses e
+     JOIN categories c ON c.id = e.category_id
+     WHERE e.id = $1`,
+    [id]
+  );
+  return rows[0] ? mapRow(rows[0]) : null;
 }
 
-export async function insert(record) {
-  const items = await findAll();
-  items.push(record);
-  await saveAll(items);
-  return record;
+export async function insert({ amount, currency, categoryId, date, note, isRecurring }) {
+  const { rows } = await pool.query(
+    `INSERT INTO expenses (amount, currency, category_id, date, note, is_recurring)
+     VALUES ($1, $2, $3, $4, $5, $6)
+     RETURNING id`,
+    [amount, currency, categoryId, date, note, isRecurring]
+  );
+  return findById(rows[0].id);
 }
 
-export async function updateById(id, updatedRecord) {
-  const items = await findAll();
-  const index = items.findIndex((item) => item.id === id);
-  if (index === -1) return null;
-  items[index] = updatedRecord;
-  await saveAll(items);
-  return updatedRecord;
+export async function updateById(id, { amount, currency, categoryId, date, note, isRecurring }) {
+  const { rows } = await pool.query(
+    `UPDATE expenses
+     SET amount = $1, currency = $2, category_id = $3, date = $4, note = $5, is_recurring = $6
+     WHERE id = $7
+     RETURNING id`,
+    [amount, currency, categoryId, date, note, isRecurring, id]
+  );
+  if (rows.length === 0) return null;
+  return findById(rows[0].id);
 }
 
 export async function deleteById(id) {
-  const items = await findAll();
-  const index = items.findIndex((item) => item.id === id);
-  if (index === -1) return false;
-  items.splice(index, 1);
-  await saveAll(items);
-  return true;
+  const { rowCount } = await pool.query(
+    'DELETE FROM expenses WHERE id = $1',
+    [id]
+  );
+  return rowCount > 0;
 }

@@ -1,6 +1,5 @@
 export const CURRENCIES = ['KZT', 'USD', 'EUR'];
-export const CATEGORIES = ['food', 'transport', 'education', 'entertainment', 'health', 'other'];
-const ALLOWED_FIELDS = ['amount', 'currency', 'category', 'date', 'note', 'isRecurring'];
+const ALLOWED_FIELDS = ['amount', 'currency', 'categoryId', 'category', 'date', 'note', 'isRecurring'];
 const MAX_AMOUNT = 100000000;
 const MAX_NOTE_LENGTH = 200;
 
@@ -64,14 +63,24 @@ function validateFields(body, { partial }) {
     }
   }
 
-  if (!partial || 'category' in body) {
+  const hasCategoryId = 'categoryId' in body;
+  const hasCategory = 'category' in body;
+
+  if (!partial && !hasCategoryId && !hasCategory) {
+    details.push({ field: 'categoryId', message: 'Category is required' });
+  }
+
+  if (hasCategoryId) {
+    const { categoryId } = body;
+    if (typeof categoryId !== 'number' || !Number.isInteger(categoryId) || categoryId < 1) {
+      details.push({ field: 'categoryId', message: 'categoryId must be a positive integer' });
+    } else {
+      cleaned.categoryId = categoryId;
+    }
+  } else if (hasCategory) {
     const { category } = body;
-    if (category === undefined) {
-      details.push({ field: 'category', message: 'Category is required' });
-    } else if (typeof category !== 'string' || category.trim() === '') {
+    if (typeof category !== 'string' || category.trim() === '') {
       details.push({ field: 'category', message: 'Category must be a non-empty string' });
-    } else if (!CATEGORIES.includes(category.trim().toLowerCase())) {
-      details.push({ field: 'category', message: `Category must be one of: ${CATEGORIES.join(', ')}` });
     } else {
       cleaned.category = category.trim().toLowerCase();
     }

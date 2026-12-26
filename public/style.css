@@ -69,6 +69,16 @@ body {
   margin-bottom: 18px;
 }
 
+.fx-body {
+  padding: 10px 14px;
+  font-size: 0.94rem;
+}
+
+.fx-error {
+  color: var(--danger);
+  font-weight: 600;
+}
+
 h2 {
   margin: 0;
   padding: 8px 14px;

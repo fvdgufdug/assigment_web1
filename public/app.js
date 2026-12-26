@@ -7,6 +7,7 @@ const message = document.getElementById('message');
 const empty = document.getElementById('empty');
 const loading = document.getElementById('loading');
 const dateInput = document.getElementById('date');
+const categorySelect = document.getElementById('category');
 const searchInput = document.getElementById('search');
 const filterCategory = document.getElementById('filter-category');
 const sortField = document.getElementById('sort-field');
@@ -23,6 +24,11 @@ const statTotal = document.getElementById('stat-total');
 const statRecurring = document.getElementById('stat-recurring');
 const statKzt = document.getElementById('stat-kzt');
 const statFx = document.getElementById('stat-fx');
+
+const fxBase = document.getElementById('fx-base');
+const fxTo = document.getElementById('fx-to');
+const fxBtn = document.getElementById('fx-btn');
+const fxResult = document.getElementById('fx-result');
 
 let editingId = null;
 let currentPage = 1;
@@ -64,7 +70,7 @@ function startEdit(expense) {
   cancelEditBtn.hidden = false;
   document.getElementById('amount').value = expense.amount;
   document.getElementById('currency').value = expense.currency;
-  document.getElementById('category').value = expense.category;
+  categorySelect.value = String(expense.categoryId);
   dateInput.value = expense.date;
   document.getElementById('note').value = expense.note || '';
   document.getElementById('isRecurring').checked = Boolean(expense.isRecurring);
@@ -82,7 +88,7 @@ function createCell(text, className) {
 function renderDetails(expense) {
   detailBody.replaceChildren();
   const pairs = [
-    ['ID', expense.id],
+    ['ID', String(expense.id)],
     ['Date', expense.date],
     ['Category', expense.category],
     ['Amount', `${expense.amount.toLocaleString('ru-RU')} ${expense.currency}`],
@@ -101,6 +107,56 @@ function renderDetails(expense) {
     detailBody.appendChild(div);
   }
   detailCard.hidden = false;
+}
+
+async function loadCategories() {
+  try {
+    const response = await fetch('/api/categories');
+    if (!response.ok) return;
+    const categories = await response.json();
+
+    categorySelect.replaceChildren();
+    filterCategory.replaceChildren();
+
+    const allOpt = document.createElement('option');
+    allOpt.value = '';
+    allOpt.textContent = 'All categories';
+    filterCategory.appendChild(allOpt);
+
+    for (const cat of categories) {
+      const formOpt = document.createElement('option');
+      formOpt.value = String(cat.id);
+      formOpt.textContent = cat.name;
+      categorySelect.appendChild(formOpt);
+
+      const filterOpt = document.createElement('option');
+      filterOpt.value = cat.name;
+      filterOpt.textContent = cat.name;
+      filterCategory.appendChild(filterOpt);
+    }
+  } catch {}
+}
+
+async function loadExchangeRate() {
+  fxResult.className = '';
+  fxResult.textContent = 'Loading exchange rate...';
+  const params = new URLSearchParams({
+    base: fxBase.value,
+    to: fxTo.value
+  });
+  try {
+    const response = await fetch(`/api/external?${params.toString()}`);
+    const data = await response.json();
+    if (!response.ok) {
+      fxResult.className = 'fx-error';
+      fxResult.textContent = formatApiError(data, 'External API is unavailable');
+      return;
+    }
+    fxResult.textContent = `1 ${data.base} = ${data.rate} ${data.target} (updated: ${data.date})`;
+  } catch {
+    fxResult.className = 'fx-error';
+    fxResult.textContent = 'Could not reach the server for exchange rates';
+  }
 }
 
 async function viewExpense(id) {
@@ -280,7 +336,7 @@ form.addEventListener('submit', async (event) => {
   const payload = {
     amount: Number(document.getElementById('amount').value),
     currency: document.getElementById('currency').value,
-    category: document.getElementById('category').value,
+    categoryId: Number(categorySelect.value),
     date: dateInput.value,
     note: document.getElementById('note').value,
     isRecurring: document.getElementById('isRecurring').checked
@@ -312,6 +368,7 @@ form.addEventListener('submit', async (event) => {
 
 cancelEditBtn.addEventListener('click', resetFormMode);
 closeDetailBtn.addEventListener('click', () => { detailCard.hidden = true; });
+fxBtn.addEventListener('click', loadExchangeRate);
 
 filterCategory.addEventListener('change', () => {
   currentPage = 1;
@@ -351,4 +408,4 @@ nextPageBtn.addEventListener('click', () => {
   }
 });
 
-Promise.all([loadExpenses(), loadStats()]);
+Promise.all([loadCategories(), loadExpenses(), loadStats(), loadExchangeRate()]);
